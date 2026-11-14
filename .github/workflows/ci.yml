@@ -1,0 +1,17 @@
+name: ci
+on:
+  pull_request: { branches: [main] }
+  push: { branches: [main] }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: ffmpeg with libvmaf
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -hide_banner -filters | grep -q libvmaf
+      - name: 1. Lint (byte-compile)
+        run: python -m compileall -q fcpack tests
+      - name: 2. Unit + integration (real ffmpeg + VMAF)
+        run: python -m unittest discover -s tests -v
