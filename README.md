@@ -12,6 +12,7 @@ python3 -m unittest discover -s tests
 
 **Per-title ladder:**
 - Candidates at 360/540/720/1080p × 400k to 8M, each scored with VMAF at 1080p (the display resolution).
+- **Capped at the source:** no candidate above the source's own video bitrate (ffprobe), and the source bitrate itself becomes the top candidate. Re-encoding a 4 Mbps file at 8 Mbps only spends bits on its compression artifacts (found 2026-12-17: a 4.2 Mbps source got an 8 Mbps top rung, which a Roku fetched for 18 of 20 segments). `ladder.json` records `sourceVideoKbps`.
 - The hull keeps the best-looking resolution at each bitrate.
 - Rungs are at least one JND (6 VMAF) apart, stopping at VMAF 95. A title that never reaches 95 keeps its best rung.
 - The candidates use x264 `veryfast` to keep analysis fast (about 2.4 min per title). Production encodes would use a slower preset and score higher.
